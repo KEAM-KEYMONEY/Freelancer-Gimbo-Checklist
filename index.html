@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gimbo Tracking Regional Technician Portal</title>
+<style>
+:root{--n:#0b2545;--g:#1f9d55;--bg:#f3f6fa;--b:#d5dde8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#1b2433}
+header{background:var(--n);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--g)}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+header b{display:block;line-height:1.2}header small{opacity:.8}
+header a{margin-left:auto;color:#fff;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:18px;margin-bottom:16px}
+.hero{text-align:center;padding:36px 18px}.hero h1{color:var(--n);margin:0 0 10px;font-size:clamp(22px,5vw,32px)}
+h2{color:var(--n);margin:0 0 12px;font-size:20px}h3{color:var(--n);margin:16px 0 8px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;background:#fff}
+textarea{min-height:90px}
+button,.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer}
+button.sec{background:var(--n)}button.ghost{background:#fff;color:var(--n);border:1px solid var(--n)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.q{border-top:1px solid var(--b);padding:10px 0}.q p{margin:0 0 6px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}.opts label{display:flex;align-items:center;gap:5px;font-weight:500;margin:0}
+.opts input{width:auto}.q .cm{margin-top:6px;font-size:14px}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--b)}.steps i.on{background:var(--g)}
+.ph{display:flex;gap:10px;align-items:center;margin-top:8px}.ph img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+canvas{width:100%;height:150px;border:2px dashed var(--b);border-radius:8px;touch-action:none;background:#fff}
+.msg{padding:10px;border-radius:8px;background:#fff3cd;margin:10px 0;font-size:14px}
+.ok{background:#d9f2e3}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--b);text-align:left;white-space:nowrap}th{background:var(--n);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);overflow:auto;padding:12px;z-index:9}
+.sheet{background:#fff;max-width:820px;margin:0 auto;border-radius:12px;padding:18px}
+.sheet img{max-width:100%;border-radius:6px}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px}
+.hide{display:none!important}.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#e6edf7;font-size:12px}
+@media print{body>*:not(.modal){display:none!important}.modal{position:static;background:#fff;padding:0}.noprint{display:none!important}}
+.pf{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.pf td,.pf th{border:1.5px solid #222;padding:4px 6px;white-space:normal;vertical-align:middle}
+.pf td.l{font-weight:700;background:#f5f7fb;width:20%}.pf th{background:var(--n);color:#fff;text-align:center}
+.pf select{padding:2px;border:0;border-radius:0;min-width:56px}
+.cw{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cw{grid-template-columns:1fr}}
+.vi{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));border:1.5px solid #222;background:#fff}
+.vi>div{display:flex;align-items:center;gap:6px;border:1px solid #222;padding:2px 8px}
+.vi label{margin:0;white-space:nowrap;font-weight:700;font-size:13px}.vi input:not([type=radio]){flex:1;min-width:0;border:0}
+.car{max-width:300px;border:1.5px solid #222;background:#fff;cursor:crosshair}
+canvas.sig{height:110px}
+.pfh{display:flex;justify-content:space-between;gap:10px;background:var(--n);color:#fff;padding:10px 14px;flex-wrap:wrap}
+.rpt{font-size:12px}.rpt h3{margin:10px 0 4px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<header><div class="logo">G</div><div><b>GIMBO TRACKING</b><small>Regional Technician Portal</small></div><a href="#admin" id="adminLink">Admin</a></header>
+<main id="app"></main>
+<div id="modal" class="modal hide"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ====== SUPABASE SETTINGS: paste your own two values here ====== */
+const SB_URL="PASTE_PROJECT_URL_HERE",SB_KEY="PASTE_ANON_OR_PUBLISHABLE_KEY_HERE";
+sb_publishable_oM74nhBoFnseqclsVPg10Q_PZbdmTDH
+const sb=SB_URL.startsWith("https://")&&window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
+const SETUP=`<div class="card"><h2>Setup needed</h2><p>Open <b>index.html</b> in a text editor and paste your Supabase Project URL and key near the top of the script (see SUPABASE SETTINGS).</p></div>`;
+const CFG={maxPhotoMB:8,types:["image/jpeg","image/png","image/webp"],cooldownSec:30};
+const UNIVERSAL=["Was the assigned task attended to?","Was the vehicle physically available?","Was the client available?","Was the vehicle registration verified?","Was the tracker physically inspected?","Was the required maintenance carried out?","Was the tracker tested after the activity?","Is the tracker communicating with the tracking platform?","Was the issue successfully resolved?","Was photographic evidence captured?","Is further action required?","Was the activity completed within the scheduled period?"];
+const CATS={
+A:["Tracker Installation",["Tracker installed successfully?","Correct installation location?","Wiring correctly connected?","Power supply verified?","GPS signal available?","GSM signal available?","Device communicating with platform?","Ignition detection working?","Installation photographs uploaded?","Installation certificate completed?"]],
+B:["Tracker Maintenance and Repairs",["Nature of fault identified?","Tracker physically inspected?","Wiring checked?","Power supply checked?","Device repaired or replaced?","Tracker tested?","Communication restored?","Maintenance successfully completed?","Further maintenance required?"]],
+C:["Tracker Inspection and Diagnosis",["Tracker located and accessed?","Device status LEDs checked?","Wiring and connectors inspected?","Power supply checked?","GPS and GSM signal checked?","Diagnosis recorded?","Repair or replacement recommended?"]],
+D:["Tracker Offline Follow-up",["Vehicle located?","Client contacted?","Vehicle available?","Tracker inspected?","Reason for offline status established?","Power supply checked?","Network coverage checked?","Tracker restored online?","Follow-up required?"]],
+E:["Vehicle Recovery and Tracking Support",["Recovery assignment received?","Vehicle location established?","Coordinates verified?","Recovery team contacted?","Recovery activity attended?","Vehicle recovered?","Recovery status confirmed?","Supporting evidence uploaded?"]],
+F:["Tracker Removal or Reinstallation",["Removal or reinstallation authorised?","Tracker safely removed?","Tracker reinstalled and tested?","Old device serial recorded?","New location of device recorded?","Vehicle wiring left intact?","Device communicating after work?"]],
+G:["Tracker Tampering Investigation",["Signs of tampering identified?","Tracker wires interfered with?","Device disconnected?","Physical damage identified?","Suspected cause documented?","Photographs captured?","Tracker repaired?","Incident escalated to management?"]],
+H:["Vehicle Inspection and Verification",["Vehicle physically inspected?","Registration confirmed?","Vehicle condition assessed?","Vehicle available and operational?","Any visible damage?","Additional observations recorded?"]],
+I:["Client Visit and Follow-up",["Client successfully reached?","Physical visit conducted?","Vehicle made available?","Maintenance appointment agreed?","Client declined maintenance?","Follow-up date agreed?","Reason for unsuccessful visit documented?"]],
+J:["Fuel Monitoring and Vehicle Assessment",["Fuel level recorded?","Odometer reading captured?","Fuel consumption assessed?","Vehicle condition inspected?","Any unusual consumption identified?","Supporting photographs uploaded?"]],
+K:["Other Field Activities",[]]};
+const PTYPES=["Before","After","Installation","Vehicle","Fault","GPS / inspection evidence"];
+
+/* storage (browser demo; replace with API calls to a real backend) */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let REG=[];
+async function loadRegions(){const{data,error}=await sb.from("regions").select("id,name,active").order("id");REG=error?[]:data.map(r=>({id:r.id,n:r.name,on:r.active}))}
+const regions=()=>REG;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={step:0,photos:[],ans:{},sig:null,cap:null};
+
+async function route(){if(!sb){$("app").innerHTML=SETUP;return}await loadRegions();location.hash==="#admin"?adminView():home()}
+window.addEventListener("hashchange",route);
+
+function home(){
+ $("app").innerHTML=`<div class="card hero"><div class="logo" style="margin:0 auto 12px;width:64px;height:64px;font-size:32px;color:#fff">G</div>
+ <h1>Welcome to Gimbo Tracking Regional Technician Portal</h1>
+ <p>Please complete the relevant field activity checklist accurately, attach supporting photographs where necessary, and submit your report for management review.</p>
+ <div class="row" style="justify-content:center"><button onclick="startForm()">START CHECKLIST</button>
+ ${store.get("gt_draft")?`<button class="ghost" onclick="startForm(true)">Resume saved draft</button>`:""}</div>
+ <hr style="border:0;border-top:1px solid var(--b);margin:24px 0 14px"><p style="margin:0 0 8px;font-size:14px">Gimbo Tracking management?</p>
+ <button class="sec" onclick="location.hash='#admin'">ADMIN LOGIN</button></div>`;
+}
+function startForm(resume){
+ if(resume){const d=store.get("gt_draft");if(d)S=Object.assign({step:0,sigs:{},cond:{},marks:[],photos:[],ans:{},f:{}},d,{cap:null})}
+ else S={step:0,photos:[],ans:{},sigs:{},cond:{},marks:[],cap:null,f:{}};
+ S.f=S.f||{};S.a=Math.floor(Math.random()*9)+1;S.b=Math.floor(Math.random()*9)+1;
+ form();
+}
+const fv=n=>esc(S.f[n]||"");
+function field(n,l,t="text",req=true,extra=""){return `<div><label>${l}${req?" *":""}</label><input name="${n}" type="${t}" value="${fv(n)}" ${req?"required":""} ${extra}></div>`}
+function form(){
+ const regs=regions().filter(r=>r.on).map(r=>`<option ${S.f.region===r.n?"selected":""}>${esc(r.n)}</option>`).join("");
+ const cats=Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${S.f.cat===k?"selected":""}>${k}. ${v[0]}</option>`).join("");
+ const st=["Details","Vehicle","Condition","Activity","Evidence","Sign-off"];
+ let body="";
+ const sel=(n,l,a)=>`<div><label>${l} *</label><select name="${n}" required><option value="">Select</option>${a.map(x=>`<option ${S.f[n]===x?"selected":""}>${x}</option>`).join("")}</select></div>`;
+ if(S.step===5&&!S.f.signame)S.f.signame=S.f.tech;
+ if(S.step===0) body=`<h2>Technician and activity details</h2><div class="grid">
+ ${field("tech","Technician full name")}
+ <div><label>Region *</label><select name="region" required><option value="">Select region</option>${regs}</select></div>
+ ${field("branch","Branch / operational station")}${field("phone","Phone number","tel")}
+ ${field("date","Date of activity","date")}${field("actref","Activity reference number","text",false)}
+ <div style="grid-column:1/-1"><label>Activity type *</label><select name="cat" required><option value="">Select activity</option>${cats}</select></div></div>
+ <div class="msg">Security check: what is ${S.a} + ${S.b}? <input name="cap" type="number" style="width:90px" required></div>`;
+ if(S.step===1) body=`<h2>Vehicle information</h2><div class="vi">${VI.map(([n,l,t])=>`<div><label>${l}</label><input name="${n}" type="${t||"text"}" value="${fv(n)}" ${n==="client"||n==="reg"?"required":""}></div>`).join("")}</div>
+ <div class="vi" style="margin-top:-1.5px">${JOBS.map(j=>`<div><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="job" value="${j}" style="width:auto" ${S.f.job===j?"checked":""} required>${j}</label></div>`).join("")}</div>
+ <h3>Other details</h3><div class="grid">${field("cphone","Client contact number","tel")}${field("serial","Tracker serial number / device ID")}${sel("ttype","Tracker type",["Wired","Wireless"])}${field("start","Start time","time")}${field("end","Completion time","time")}${sel("status","Activity status",["Completed","Partially Completed","Not Completed"])}
+ <div><label>GPS location</label><input name="gps" value="${fv("gps")}" readonly placeholder="Tap to capture" onclick="getGPS(this)"></div></div>`;
+ if(S.step===2) body=`<h2>Vehicle condition checklist</h2><p style="font-size:14px">PRE = before the work, POST = after the work. ✓ working, ✗ not working.</p>
+ <div class="cw">${ct("L",CL)}${ct("R",CR)}</div>
+ <h3>External body work comments</h3><textarea name="bodycomm">${fv("bodycomm")}</textarea>
+ <p style="font-size:14px;margin:8px 0 4px">Tap the diagram to mark existing damage.</p><div id="carw" class="car" onclick="mark(event)">${carSvg(S.marks)}</div>
+ <button type="button" class="ghost" style="margin-top:6px" onclick="S.marks.pop();$('carw').innerHTML=carSvg(S.marks)">Undo mark</button>
+ <h3>Product package</h3><div class="grid">${sel("pkg","Product package",["All Functional","Not Functional"])}${sel("fitted","Gimbo Track Unit fitted and tested successfully?",["Yes","No"])}</div>`;
+ if(S.step===3){const c=CATS[S.f.cat];body=`<h2>${esc(c[0])}</h2><h3>General inspection</h3>${qs("u",UNIVERSAL)}`+
+  (c[1].length?`<h3>${esc(c[0])} questions</h3>${qs("c",c[1])}`:`<p style="font-size:14px">Describe the activity in the remarks on the next step.</p>`)}
+ if(S.step===4) body=`<h2>Photographs</h2><div class="row" style="margin-top:0"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" hidden onchange="addPh(this)"></label>
+ <label class="btn sec">From gallery<input type="file" accept="image/*" multiple hidden onchange="addPh(this)"></label></div>
+ <p style="font-size:14px">Max ${CFG.maxPhotoMB} MB each. JPG, PNG or WebP.</p><div id="phs">${S.photos.map(phRow).join("")}</div>
+ <h2 style="margin-top:20px">Remarks and recommendations</h2>
+ ${["Work performed","Faults identified","Maintenance carried out","Challenges encountered","Reasons for incomplete work","Client feedback","Recommendations","Further action required"].map(t=>`<label style="margin-top:8px">${t}</label><textarea name="r_${t}">${fv("r_"+t)}</textarea>`).join("")}`;
+ if(S.step===5) body=`<h2>Declaration and signatures</h2><div class="msg" style="font-size:13px">${DECL}</div>
+ <div class="grid">${field("signame","Technician full name")}${field("tcode","Technician code")}${field("cname","Client name (confirms vehicle returned in same condition)")}</div>
+ ${[["tech","Technician sign *"],["pre","Client sign (pre fitment) *"],["post","Client sign (post fitment)"]].map(([k,l])=>`<label style="margin-top:10px">${l}</label><canvas class="sig" data-k="${k}"></canvas><button type="button" class="ghost" style="margin-top:4px" onclick="clearSig('${k}')">Clear</button>`).join("")}
+ <label style="display:flex;gap:8px;margin-top:12px;font-weight:500"><input type="checkbox" name="decl" style="width:auto;margin-top:5px" required> I confirm that the information provided is accurate.</label>`;
+ $("app").innerHTML=`<div class="card"><div class="steps">${st.map((_,i)=>`<i class="${i<=S.step?"on":""}"></i>`).join("")}</div><small>Step ${S.step+1} of 6: ${st[S.step]}</small>
+ <form id="f" onsubmit="return next(event)">${body}<div id="err"></div><div class="row">
+ ${S.step>0?`<button type="button" class="ghost" onclick="back()">Back</button>`:""}
+ <button type="button" class="sec" onclick="draft()">SAVE AS DRAFT</button>
+ <button type="submit">${S.step===5?"SUBMIT CHECKLIST":"Next"}</button></div></form></div>`;
+ if(S.step===5)initSig();
+ scrollTo(0,0);
+}
+function qs(p,list){return list.map((q,i)=>{const k=p+i,a=S.ans[k]||{};return `<div class="q"><p>${esc(q)}</p><div class="opts">${["Yes","No","N/A"].map(o=>`<label><input type="radio" name="a_${k}" value="${o}" ${a.v===o?"checked":""}>${o}</label>`).join("")}</div><input class="cm" name="c_${k}" placeholder="Comment (optional)" value="${esc(a.c||"")}"></div>`}).join("")}
+function phRow(p,i){return `<div class="ph"><img src="${p.d}" alt=""><div style="flex:1"><select onchange="S.photos[${i}].t=this.value">${PTYPES.map(t=>`<option ${p.t===t?"selected":""}>${t}</option>`).join("")}</select>
+ <input placeholder="Caption" value="${esc(p.c)}" oninput="S.photos[${i}].c=this.value" style="margin-top:4px"></div><button type="button" class="ghost" onclick="S.photos.splice(${i},1);$('phs').innerHTML=S.photos.map(phRow).join('')">✕</button></div>`}
+const CL=["Vehicle Start","Head Lights","Indicator LHS","Indicator RHS","Brake Lights","Reverse Lights","Rear Fog Lights","Fog/Spot Front","Central Locking","Park Lights Rear","Park Lights Front","Electric Windows","Warning Lights Cluster"];
+const CR=["Alarm","Radio","Aircon","Hooter","Hazards","Demister","Rear Wiper","High Beam","Wiper Front","Electric Roof","Interior Light","Cigarette Lighter","Auxiliary Socket"];
+const JOBS=["New Installation","Re-Installation","Migration","De-Installation","Repair"];
+const VI=[["client","Client Name"],["cemail","Client Email","email"],["make","Vehicle Make"],["odo","Odo Reading"],["colour","Vehicle Colour"],["model","Vehicle Model"],["reg","Registration Number"],["engine","Engine Number"],["vin","VIN Number"],["temp","Temp. Reg. Number"],["grid1","User Name Grid 1"],["disc","License Disc Expiry Date","date"],["grid2","User Name Grid 2"],["rs1","Remote Serial 1 - Main"],["backup","Back-Up"],["rs2","Remote Serial 2 - Backup"]];
+const DECL="Clients must test the unit regularly by emailing the Gimbo control room or using the internet facility to position the vehicle. Replace backup batteries every 24 months. This document confirms the Gimbo Track Unit has been installed in the vehicle. You may forward it to your insurer/broker as proof. In case of an accident, email info@gimbo.co.ke for a unit test. If the vehicle is stolen, inform the police and email the OB number to info@gimbo.co.ke. For security reasons, customers/owners are not allowed near the vehicle during installation.";
+function ct(p,l){const o=v=>["","✓","✗","N/A"].map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("");
+ return `<table class="pf"><tr><th>Item</th><th>PRE</th><th>POST</th></tr>${l.map((n,i)=>{const c=S.cond[p+i]||{};return `<tr><td>${n}</td><td><select name="k_${p+i}_pre">${o(c.pre)}</select></td><td><select name="k_${p+i}_post">${o(c.post)}</select></td></tr>`}).join("")}</table>`}
+const carSvg=m=>`<svg viewBox="0 0 200 320" style="width:100%;display:block"><rect x="40" y="10" width="120" height="300" rx="50" fill="#fff" stroke="#222" stroke-width="3"/><text x="100" y="35" text-anchor="middle" font-size="10">FRONT</text><rect x="55" y="70" width="90" height="40" rx="8" fill="#e6edf7" stroke="#222"/><rect x="55" y="130" width="90" height="70" fill="#fff" stroke="#222"/><rect x="55" y="220" width="90" height="35" rx="8" fill="#e6edf7" stroke="#222"/>${m.map(([x,y])=>`<text x="${x}" y="${y}" fill="red" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="middle">✗</text>`).join("")}</svg>`;
+function mark(e){const t=e.currentTarget,r=t.getBoundingClientRect();S.marks.push([(e.clientX-r.left)/r.width*200,(e.clientY-r.top)/r.height*320]);t.innerHTML=carSvg(S.marks)}
+function collect(){const f=$("f");if(!f)return;
+ [...f.elements].forEach(e=>{const n=e.name;if(!n||n==="cap"||n==="decl")return;
+  if(n.startsWith("a_")){if(e.checked)(S.ans[n.slice(2)]=S.ans[n.slice(2)]||{}).v=e.value}
+  else if(n.startsWith("c_"))(S.ans[n.slice(2)]=S.ans[n.slice(2)]||{}).c=e.value;
+  else if(n.startsWith("k_")){const[,k,w]=n.split("_");(S.cond[k]=S.cond[k]||{})[w]=e.value}
+  else if(e.type==="radio"){if(e.checked)S.f[n]=e.value}
+  else S.f[n]=e.value})}
+function back(){collect();S.step--;form()}
+function err(m){$("err").innerHTML=`<div class="msg">${m}</div>`}
+function next(e){
+ e.preventDefault();collect();
+ if(S.step===0&&+$("f").cap.value!==S.a+S.b)return err("Security check answer is incorrect.");
+ if(S.step===3){const n=document.querySelectorAll(".q").length,done=Object.values(S.ans).filter(a=>a.v).length;if(done<n)return err("Please answer every question (Yes, No or N/A).")}
+ if(S.step===5)return submit();
+ S.step++;form();return false;
+}
+function draft(){collect();const{cap,...d}=S;store.set("gt_draft",d)?alert("Draft saved on this device."):alert("Could not save draft (storage full).")}
+function getGPS(el){if(!navigator.geolocation)return alert("GPS not available.");el.value="Locating...";
+ navigator.geolocation.getCurrentPosition(p=>{S.f.gps=el.value=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6)},()=>{el.value="";alert("Location permission denied.")})}
+function addPh(inp){[...inp.files].forEach(file=>{
+ if(!CFG.types.includes(file.type))return alert(file.name+": file type not allowed.");
+ if(file.size>CFG.maxPhotoMB*1048576)return alert(file.name+": file too large.");
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  S.photos.push({d:c.toDataURL("image/jpeg",.6),c:"",t:PTYPES[0]});$("phs").innerHTML=S.photos.map(phRow).join("")};im.src=r.result};r.readAsDataURL(file)});inp.value=""}
+/* signatures */
+function initSig(){document.querySelectorAll("canvas.sig").forEach(c=>{const k=c.dataset.k,r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;const x=c.getContext("2d");x.lineWidth=2;x.lineCap="round";x.strokeStyle="#0b2545";
+ if(S.sigs[k]){const i=new Image();i.onload=()=>x.drawImage(i,0,0,c.width,c.height);i.src=S.sigs[k]}
+ let d=false;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};
+ c.onpointermove=e=>{if(d){x.lineTo(...pt(e));x.stroke()}};
+ c.onpointerup=()=>{d=false;S.sigs[k]=c.toDataURL()}})}
+function clearSig(k){const c=document.querySelector(`canvas[data-k="${k}"]`);c.getContext("2d").clearRect(0,0,c.width,c.height);delete S.sigs[k]}
+/* submit */
+async function submit(){
+ const last=store.get("gt_last",0);
+ if(Date.now()-last<CFG.cooldownSec*1000)return err("Please wait a moment before submitting again.");
+ if(!S.sigs.tech||!S.sigs.pre)return err("Technician and client (pre fitment) signatures are required.");
+ const btn=document.querySelector("#f button[type=submit]");btn.disabled=true;btn.textContent="Submitting...";
+ const d=new Date();S.ref=S.ref||"GT-"+d.toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();const ref=S.ref;
+ try{
+  const ph=[];
+  for(let i=0;i<S.photos.length;i++){const p=S.photos[i],path=ref+"/"+(i+1)+".jpg",blob=await(await fetch(p.d)).blob();
+   const{error}=await sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});
+   if(error&&!/exist|duplicate/i.test(error.message))throw error;ph.push({path,c:p.c,t:p.t})}
+  const{error}=await sb.from("submissions").insert({ref,region:S.f.region,tech:S.f.tech,phone:S.f.phone,category:CATS[S.f.cat][0],status:S.f.status,activity_date:S.f.date,data:{f:S.f,ans:S.ans,cond:S.cond,marks:S.marks},sigs:S.sigs,photos:ph});
+  if(error)throw error;
+ }catch(e){btn.disabled=false;btn.textContent="SUBMIT CHECKLIST";return err("Could not submit: "+esc(e.message||e)+" Your form is still here, please try again.")}
+ CACHE[ref]={ref,at:d.toISOString(),f:S.f,ans:S.ans,cond:S.cond,marks:S.marks,sigs:S.sigs,photos:S.photos,notes:[]};
+ store.set("gt_last",Date.now());localStorage.removeItem("gt_draft");
+ $("app").innerHTML=`<div class="card hero"><h1>Submission received</h1><div class="msg ok">Your reference number is<h2 style="margin:6px 0">${ref}</h2>Submitted ${d.toLocaleString()}</div>
+ <p>Submitted checklists cannot be edited. Contact management to request a correction, quoting your reference number.</p>
+ <div class="row" style="justify-content:center"><button onclick="show('${ref}')">View / Save as PDF</button><button class="ghost" onclick="home()">Done</button></div></div>`;
+}
+/* record view (also used for PDF via print) */
+function detail(r){const f=r.f,c=CATS[f.cat],cd=r.cond||{},sg=r.sigs||{};
+ const rows=(p,l)=>l.map((q,i)=>{const a=r.ans[p+i]||{};return `<tr><td>${esc(q)}</td><td>${esc(a.v)}</td><td>${esc(a.c)}</td></tr>`}).join("");
+ const ctab=(p,l)=>`<table class="pf"><tr><th>Item</th><th>PRE</th><th>POST</th></tr>${l.map((n,i)=>`<tr><td>${n}</td><td align="center">${esc((cd[p+i]||{}).pre)}</td><td align="center">${esc((cd[p+i]||{}).post)}</td></tr>`).join("")}</table>`;
+ const kvt=(a,st="")=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(`<tr>${[a[i],a[i+1]||["",""]].map(([k,v])=>`<td class="l">${k}</td><td>${esc(v)}</td>`).join("")}</tr>`);return `<table class="pf" style="${st}">${o.join("")}</table>`};
+ const im=s=>s?`<img src="${s}" style="height:50px">`:"";
+ return `<div class="rpt"><div class="pfh"><div><b style="font-size:22px">GIMBO LIMITED</b><br><small>Car tracking, speed governor, dashboard cameras, vehicle inspection, fuel monitoring, valuation and assessment</small></div>
+ <div style="text-align:right;font-size:11px">P.O. Box 26383-00100, Ridgeways, Kiambu Rd.<br>Tel: +254716349262 / +254733900901<br><b style="color:#ff8a8a;font-size:18px">${r.ref}</b></div></div>
+ <p><b>Date:</b> ${esc(f.date)} &nbsp; <b>Submitted:</b> ${new Date(r.at).toLocaleString()}</p>
+ <div style="text-align:center;font-weight:700;margin:4px">VEHICLE INFORMATION</div>
+ ${kvt(VI.map(([n,l])=>[l,f[n]]))}
+ <table class="pf"><tr><td>${JOBS.map(j=>(f.job===j?"☑ ":"☐ ")+j).join(" &nbsp;&nbsp; ")}</td></tr></table>
+ ${kvt([["Technician",f.tech],["Region",f.region],["Branch",f.branch],["Phone",f.phone],["Activity",c[0]],["Activity ref",f.actref],["Client contact",f.cphone],["Tracker serial",f.serial],["Tracker type",f.ttype],["Status",f.status],["Start",f.start],["End",f.end],["GPS",f.gps]],"margin-top:6px")}
+ <h3>VEHICLE CONDITION CHECKLIST</h3><div class="cw">${ctab("L",CL)}${ctab("R",CR)}</div>
+ ${kvt([["External body work comments",f.bodycomm],["Product package",f.pkg],["Unit fitted and tested successfully",f.fitted]],"margin-top:6px")}
+ <div style="max-width:170px;margin:8px 0">${carSvg(r.marks||[])}</div>
+ <h3>ACTIVITY CHECKLIST: ${esc(c[0])}</h3><table class="pf"><tr><th>Question</th><th>Answer</th><th>Comment</th></tr>${rows("u",UNIVERSAL)}${rows("c",c[1])}</table>
+ <h3>Remarks</h3>${Object.keys(f).filter(k=>k.startsWith("r_")&&f[k]).map(k=>`<p style="margin:3px 0"><b>${esc(k.slice(2))}:</b> ${esc(f[k])}</p>`).join("")||"<p>None</p>"}
+ <h3>Photographs (${r.photos.length})</h3>${r.photos.map(p=>`<span style="display:inline-block;margin:0 8px 8px 0"><img src="${p.d}" style="width:150px"><br><small>${esc(p.t)}: ${esc(p.c)}</small></span>`).join("")}
+ <p style="font-size:10px">${DECL}</p><p>I, <b>${esc(f.cname)}</b> (client) confirm that the vehicle has been returned in the same condition as before the installation.</p>
+ <table class="pf"><tr><td>Technician: ${esc(f.signame)}<br>Code: ${esc(f.tcode)}<br>${im(sg.tech)}</td><td>Client: ${esc(f.cname)}<br>Sign (pre fitment)<br>${im(sg.pre)}</td><td>Client sign (post fitment)<br>${im(sg.post)}</td></tr></table>
+ ${r.notes.length?`<h3>Correction log</h3>${r.notes.map(n=>`<p style="margin:3px 0">${new Date(n.at).toLocaleString()}: ${esc(n.t)}</p>`).join("")}`:""}</div>`}
+const CACHE={};
+const toData=b=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(b)});
+async function getRec(ref){if(CACHE[ref])return CACHE[ref];
+ const{data:row,error}=await sb.from("submissions").select("*").eq("ref",ref).single();
+ if(error){alert("Could not load record: "+error.message);return null}
+ const ph=[];for(const p of row.photos||[]){const{data:b}=await sb.storage.from("photos").download(p.path);if(b)ph.push({d:await toData(b),c:p.c,t:p.t})}
+ return CACHE[ref]={ref:row.ref,at:row.created_at,f:row.data.f,ans:row.data.ans,cond:row.data.cond,marks:row.data.marks,sigs:row.sigs||{},photos:ph,notes:row.notes||[]}}
+async function dl(ref){
+ if(!window.html2pdf){alert("PDF library could not load (check internet). Use Print, then Save as PDF.");return show(ref,ADMIN)}
+ const r=await getRec(ref);if(!r)return;
+ const w=document.createElement("div");w.style.cssText="width:780px;padding:8px;background:#fff;position:fixed;left:-9999px;top:0";w.innerHTML=detail(r);w.querySelector(".cw").style.gridTemplateColumns="1fr 1fr";document.body.appendChild(w);
+ html2pdf().set({margin:6,filename:ref+".pdf",image:{type:"jpeg",quality:.92},html2canvas:{scale:2},jsPDF:{unit:"mm",format:"a4"},pagebreak:{avoid:["tr","img","h3"]}}).from(w).save().then(()=>w.remove(),()=>w.remove())}
+async function show(ref,admin){const m=$("modal");m.classList.remove("hide");m.innerHTML=`<div class="sheet">Loading...</div>`;
+ const r=await getRec(ref);if(!r){m.classList.add("hide");return}
+ m.innerHTML=`<div class="sheet">${detail(r)}<div class="row noprint"><button onclick="dl('${ref}')">Download PDF</button><button class="ghost" onclick="print()">Print</button>
+ ${admin?`<button class="sec" onclick="addNote('${ref}')">Add correction note</button>`:""}<button class="ghost" onclick="$('modal').classList.add('hide')">Close</button></div></div>`}
+/* admin */
+let ADMIN=false,SUBS=[];
+async function adminView(){
+ const{data:{session}}=await sb.auth.getSession();ADMIN=!!session;
+ if(!session){$("app").innerHTML=`<div class="card" style="max-width:380px;margin:30px auto"><h2>Administrator login</h2><form onsubmit="return login(event)"><label>Email</label><input type="email" id="em" required><label style="margin-top:8px">Password</label><input type="password" id="pw" required><div class="row"><button>Log in</button><button type="button" class="ghost" onclick="location.hash=''">Technician portal</button></div><div id="err"></div></form></div>`;return}
+ $("app").innerHTML=`<div class="card">Loading...</div>`;
+ const{data,error}=await sb.from("submissions").select("ref,created_at,region,tech,category,status,activity_date,data").order("created_at",{ascending:false});
+ if(error){$("app").innerHTML=`<div class="card"><div class="msg">${esc(error.message)}</div></div>`;return}
+ SUBS=data;const regs=regions(),fr=sessionStorage.gt_fr||"",list=SUBS.filter(s=>!fr||s.region===fr);
+ const cnt={};SUBS.forEach(s=>cnt[s.region]=(cnt[s.region]||0)+1);
+ $("app").innerHTML=`<div class="card"><h2>Dashboard</h2><div class="grid">
+ <div><b style="font-size:28px">${SUBS.length}</b><br>Total submissions</div>
+ <div><b style="font-size:28px">${SUBS.filter(s=>s.status==="Completed").length}</b><br>Completed</div>
+ <div><b style="font-size:28px">${SUBS.filter(s=>s.status!=="Completed").length}</b><br>Partial / not completed</div></div>
+ <p>${Object.entries(cnt).map(([k,v])=>`<span class="tag">${esc(k)}: ${v}</span>`).join(" ")}</p>
+ <div class="row"><select onchange="sessionStorage.gt_fr=this.value;adminView()" style="width:auto"><option value="">All regions</option>${regs.map(r=>`<option ${fr===r.n?"selected":""}>${esc(r.n)}</option>`).join("")}</select>
+ <button class="sec" onclick="csv()">Export CSV</button><button class="ghost" onclick="location.hash=''">Technician portal</button><button class="ghost" onclick="logout()">Log out</button></div></div>
+ <div class="card"><h2>Submissions</h2><div class="tbl"><table><tr><th>Reference</th><th>Date</th><th>Technician</th><th>Region</th><th>Activity</th><th>Status</th><th></th></tr>
+ ${list.map(s=>`<tr><td>${s.ref}</td><td>${esc(s.activity_date)}</td><td>${esc(s.tech)}</td><td>${esc(s.region)}</td><td>${esc(s.category)}</td><td>${esc(s.status)}</td><td><button onclick="show('${s.ref}',1)">Open</button> <button class="sec" onclick="dl('${s.ref}')">PDF</button></td></tr>`).join("")||"<tr><td colspan=7>No submissions yet.</td></tr>"}</table></div></div>
+ <div class="card"><h2>Manage regions</h2>${regs.map((r,i)=>`<div class="row" style="margin:6px 0"><input value="${esc(r.n)}" onchange="regEdit(${i},this.value)" style="flex:1;min-width:140px"><button class="${r.on?"ghost":"sec"}" onclick="regTog(${i})">${r.on?"Deactivate":"Activate"}</button></div>`).join("")}
+ <div class="row"><input id="nr" placeholder="New region" style="flex:1"><button onclick="regAdd()">Add region</button></div></div>`}
+async function login(e){e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+ if(error)$("err").innerHTML=`<div class="msg">${esc(error.message)}</div>`;else adminView();return false}
+async function logout(){await sb.auth.signOut();ADMIN=false;if(location.hash)location.hash="";else route()}
+async function regSave(q){const{error}=await q;if(error)alert(error.message);await loadRegions();adminView()}
+function regEdit(i,v){if(v.trim())regSave(sb.from("regions").update({name:v.trim()}).eq("id",REG[i].id));else adminView()}
+function regTog(i){regSave(sb.from("regions").update({active:!REG[i].on}).eq("id",REG[i].id))}
+function regAdd(){const v=$("nr").value.trim();if(v)regSave(sb.from("regions").insert({name:v}))}
+async function addNote(ref){const t=prompt("Correction note (the original submission stays unchanged):");if(!t)return;
+ const r=await getRec(ref),notes=[...r.notes,{at:new Date().toISOString(),t}];
+ const{error}=await sb.from("submissions").update({notes}).eq("ref",ref);if(error)return alert(error.message);r.notes=notes;show(ref,1)}
+function csv(){const h=["Reference","Submitted","Technician","Region","Branch","Phone","Date","Activity","Client","Vehicle reg","Tracker serial","Status"];
+ const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const rows=SUBS.map(s=>{const f=s.data.f;return[s.ref,s.created_at,s.tech,s.region,f.branch,f.phone,s.activity_date,s.category,f.client,f.reg,f.serial,s.status].map(q).join(",")});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[h.join(","),...rows].join("\n")],{type:"text/csv"}));a.download="gimbo-submissions.csv";a.click()}
+
+route();
+</script></body></html>
