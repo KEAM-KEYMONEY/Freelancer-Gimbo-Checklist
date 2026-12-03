@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2447">
+  <title>Gimbo Field Ops</title>
+  <style>
+:root{--navy:#0b2447;--orange:#f28c28;--bg:#f3f5f9;--line:#dde2ea;--text:#1b2433;--muted:#667085}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-bottom:3px solid var(--orange)}
+.brand small{display:block;opacity:.7;font-size:12px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a,nav button{color:#fff;background:none;border:0;padding:9px 10px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;border-radius:6px}
+nav a.on{background:#ffffff22}
+main{max-width:1100px;margin:0 auto;padding:16px;min-height:75vh}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:17px;margin:0 0 10px}h3{font-size:13px;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.narrow{max-width:420px;margin:20px auto}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:26px}.stat span{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:600}
+input,select,textarea{display:block;width:100%;margin:4px 0 10px;padding:11px;font:inherit;border:1px solid var(--line);border-radius:7px;background:#fff;color:inherit}
+textarea{min-height:80px}
+button,.btn{display:inline-block;font:inherit;font-weight:600;padding:12px 18px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;text-decoration:none}
+.btn.cta,button.cta{background:var(--orange);border-color:var(--orange);color:#1b1200}
+.alt{background:#fff;color:var(--navy)}
+.danger{background:#b42318;border-color:#b42318}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wide{width:100%;text-align:center;margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);text-transform:uppercase}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e8ebf0}
+.SUBMITTED{background:#dbe8ff;color:#1d4ed8}.UNDER-REVIEW{background:#ede4ff;color:#6d28d9}
+.APPROVED{background:#d9f5e3;color:#067647}.REJECTED{background:#fee4e2;color:#b42318}.ACTION-REQUIRED{background:#ffeed6;color:#a15c07}
+.notice{border-left:4px solid var(--orange);background:#fff7ed;padding:10px 12px;border-radius:6px;margin-bottom:12px}
+.steps{display:flex;gap:4px;margin-bottom:12px}
+.steps button{flex:1;padding:8px 2px;font-size:12px;background:#fff;color:var(--muted);border:0;border-bottom:4px solid var(--line);border-radius:0}
+.steps button.done{border-color:var(--navy)}.steps button.on{border-color:var(--orange);color:var(--text)}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.choices{display:flex;gap:6px;margin-top:6px}
+.choices button{flex:1;max-width:120px;padding:10px;background:#fff;color:var(--navy);border-color:var(--line)}
+.choices button.on{background:var(--navy);color:#fff}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.thumb{width:140px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.thumb img{width:140px;height:105px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.thumb button{padding:4px 10px;font-size:12px;margin-top:4px}
+progress{width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;margin:12px 0}
+.check input{width:22px;height:22px;margin:0;flex:none}
+dl{display:grid;grid-template-columns:minmax(110px,200px) 1fr;gap:5px 12px;margin:0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.bar{display:grid;grid-template-columns:minmax(80px,170px) 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:14px;background:var(--navy);border-radius:3px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 18px;border-radius:8px;max-width:92vw;display:none;z-index:9}
+#toast.err{background:#b42318}
+canvas.pad{display:block;width:100%;max-width:480px;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:8px;touch-action:none;margin-bottom:8px;background:#fff}
+img.sig{width:220px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+tr.worse td{background:#fee4e2}
+@media(max-width:600px){main{padding:12px}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+@media print{header,footer,.noprint,#toast{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+
+:root{color-scheme:light}
+[hidden]{display:none!important}
+#preview{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#f28c28;color:#1b1200;padding:8px 16px;font-size:13px}
+#preview button{padding:6px 10px;font-size:13px}
+</style>
+</head>
+<body>
+  <div id="preview" class="noprint" hidden></div>
+  <header id="top">
+    <div class="brand"><strong>GIMBO FIELD OPS</strong><small>Gimbo Tracking Limited</small></div>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"><p class="muted">Loading…</p></main>
+  <footer>GIMBO TRACKING LIMITED · YOUR VEHICLE, OUR VIGILANCE.</footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+// ===== GO LIVE: paste your two Supabase values between the quotes. Leave empty for preview mode. =====
+// Use the anon / publishable key ONLY. Never the service_role / secret key.
+window.GIMBO_CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: ""
+};
+</script>
+  <script>
+'use strict';
+/* ---------------- definitions ---------------- */
+// Follows the paper Gimbo job card. The item count, job types and required photos are also enforced in schema.sql (submit_job).
+const CONDITION = ['Vehicle Start','Head Lights','Indicator LHS','Indicator RHS','Brake Lights','Reverse Lights','Rear Fog Lights','Fog/Spot Front','Central Locking','Park Lights Rear','Park Lights Front','Electric Windows','Warning Lights Cluster',
+  'Alarm','Radio','Aircon','Hooter','Hazards','Demister','Rear Wiper','High Beam','Wiper Front','Electric Roof','Interior Light','Cigarette Lighter','Auxiliary Socket','Windscreen','Parking Camera'];
+const ANSWERS = [['OK','Functional'],['N/F','Not functional'],['N/A','Not fitted']];
+const EXTRA_PHOTOS = [['x_body','External body work / damage'],['x_windscreen','Windscreen'],['x_camera','Parking camera']];
+const INSTALL = {
+  fields: [['tracker_model','Tracker make/model',1],['imei','IMEI / serial number',1],['sim','SIM card number',1],['network','Network provider',1],['issues','Issues encountered']],
+  photos: [['i_before','Before installation',1],['i_location','Tracker location',1],['i_wiring','Wiring and connections'],['i_serial','Tracker ID / serial number',1],['i_completed','Completed installation',1],['i_final','Final vehicle condition']]
+};
+const TYPES = {
+  installation: {label: 'New Installation', ...INSTALL},
+  reinstallation: {label: 'Re-Installation', ...INSTALL},
+  migration: {label: 'Migration', ...INSTALL},
+  removal: {
+    label: 'De-Installation',
+    fields: [['prev_serial','Previous tracker serial number',1],['sim','SIM card number',1],['reason','Reason for removal',1],['unit_condition','Condition of recovered unit',1],['recovery','Recovery status',1]],
+    photos: [['m_before','Before removal',1],['m_existing','Existing tracker'],['m_serial','Tracker serial number',1],['m_process','Removal process'],['m_recovered','Recovered tracker'],['m_final','Final vehicle condition',1]]
+  },
+  repair: {
+    label: 'Repair',
+    fields: [['fault_category','Fault category',1,['Power','Wiring','SIM / network','GPS signal','Configuration','Faulty unit','Other']],['fault','Previous fault description',1],['diagnosis','Diagnosis',1],['repair_done','Repair performed',1],['components','Components replaced'],['replacement_serial','Replacement unit serial number']],
+    photos: [['r_fault','Initial fault',1],['r_component','Faulty component'],['r_process','Repair process'],['r_connections','Repaired connections',1],['r_testing','Final testing evidence',1]]
+  }
+};
+Object.values(TYPES).forEach(t => t.photos = [...t.photos, ...EXTRA_PHOTOS]);
+// [key, label, required, input type]. Keys starting "d." are stored in the job's details.
+const GENERAL = [['job_date','Date',1,'date'],['client','Client name',1],['d.client_email','Client email',0,'email'],['contact_phone','Client phone',1,'tel'],
+  ['vehicle_make','Vehicle make',1],['vehicle_model','Vehicle model',1],['d.colour','Vehicle colour',1],['d.odometer','Odo reading',1],
+  ['vehicle_registration','Registration number'],['d.temp_reg','Temp. reg. number'],['d.engine_no','Engine number'],['d.vin','VIN number'],['d.licence_expiry','Licence disc expiry date',0,'date'],
+  ['d.user_grid1','User name Grid 1'],['d.user_grid2','User name Grid 2'],['d.backup','Back-up'],['d.remote1','Remote serial 1 (main)'],['d.remote2','Remote serial 2 (backup)'],
+  ['location','Job location',1],['region','Region']];
+const SIGNATURES = {sig_pre: "Client's sign (pre fitment)", sig_post: "Client's sign (post fitment)", sig_tech: 'Technician sign'};
+const NOTICE = 'Clients must test the unit regularly by emailing the Gimbo control room or using the internet facility to position the vehicle. Replace backup batteries every 24 months. This document confirms the Gimbo Track Unit has been installed in the vehicle. You may forward it to your insurer/broker as proof. In case of an accident, email info@gimbo.co.ke for a unit test. If the vehicle is stolen, inform the police and email the OB number to info@gimbo.co.ke. For security reasons, customers/owners are not allowed near the vehicle during installation.';
+const clientConfirms = job => `I, ${job.details?.client_signatory || '________'} (client), confirm that the vehicle has been returned in the same condition as before the ${['removal','repair'].includes(job.job_type) ? 'work' : 'installation'}.`;
+const val = (job, k) => k.startsWith('d.') ? job.details?.[k.slice(2)] : job[k];
+const vehicle = j => j.vehicle_registration || j.details?.temp_reg || '';
+const STATUSES = ['DRAFT','SUBMITTED','UNDER REVIEW','APPROVED','REJECTED','ACTION REQUIRED'];
+const EDITABLE = ['DRAFT','REJECTED','ACTION REQUIRED'];
+const DECLARATION = 'I confirm that the information and photographic evidence provided in this report are accurate and relate to the vehicle and job stated.';
+const STEPS = ['Details','Pre-check','Photos','Work','Post-check','Submit'];
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eat = t => t ? new Date(t).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) + ' EAT' : '—';
+const eatDay = t => t ? new Date(t).toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'}) : '';
+const badge = s => `<span class="badge ${s.replace(' ','-')}">${s}</span>`;
+const stat = (label, n) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
+const options = (list, sel, blank = 'Select…') => `<option value="">${blank}</option>` + list.map(o => {
+  const [v, l] = Array.isArray(o) ? o : [o, o];
+  return `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`;
+}).join('');
+
+let toastTimer;
+function toast(msg, isError) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = isError ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 4500);
+}
+// Throws on database errors so every action reports failures the same way.
+async function q(request) {
+  const { data, error } = await request;
+  if (error) throw new Error(error.message);
+  return data;
+}
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast(e.message, true); } };
+// Disables a button while its action runs, which prevents duplicate submissions.
+function onClick(sel, fn) {
+  document.querySelectorAll(sel).forEach(el => el.onclick = async () => {
+    if (el.disabled) return;
+    el.disabled = true;
+    await guard(fn)(el);
+    el.disabled = false;
+  });
+}
+
+/* ---------------- data layer (swap this section to move to another backend) ---------------- */
+let db, me;
+let DEMO = false;  // true only in the single-file preview
+const api = {
+  async all(table, order) {
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const page = await q(db.from(table).select('*').order(order, {ascending:false}).range(from, from + 999));
+      rows.push(...page);
+      if (page.length < 1000) return rows;
+    }
+  },
+  job: id => q(db.from('jobs').select('*').eq('id', id).single()),
+  photos: id => q(db.from('photos').select('*').eq('job_id', id).order('uploaded_at')).then(r => r.filter(p => !p.removed_at)),
+  events: id => q(db.from('job_events').select('id,action,comment,user_name,created_at').eq('job_id', id).order('id')),
+  profile: id => q(db.from('profiles').select('*').eq('id', id).single()),
+  createJob: type => q(db.from('jobs').insert({job_type: type, region: me.region || ''}).select().single()),
+  saveJob: (id, changes) => q(db.from('jobs').update(changes).eq('id', id).select('id').single()),
+  rpc: (name, args) => q(db.rpc(name, args)),
+  async upload(job, category, file) {
+    const ext = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+    const path = `${job.id}/${crypto.randomUUID()}.${ext}`;
+    await q(db.storage.from('job-photos').upload(path, file.blob, {contentType: file.type}));
+    await q(db.from('photos').insert({job_id: job.id, category, file_path: path, original_filename: file.name, file_type: file.type, file_size: file.blob.size}));
+  },
+  async photoUrls(photos) {
+    if (!photos.length) return {};
+    const signed = await q(db.storage.from('job-photos').createSignedUrls(photos.map(p => p.file_path), 3600));
+    return Object.fromEntries(signed.map(s => [s.path, s.signedUrl]));
+  }
+};
+
+async function prepareImage(file) {
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error(`${file.name}: only JPEG, PNG or WebP photos are allowed`);
+  if (file.size > 25 * 1024 * 1024) throw new Error(`${file.name}: larger than 25 MB`);
+  if (file.size <= 1.5 * 1024 * 1024) return {blob: file, type: file.type, name: file.name};  // kept as original
+  const img = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  const scale = Math.min(1, 2200 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  return {blob, type: 'image/jpeg', name: file.name};
+}
+
+/* ---------------- sign in / register ---------------- */
+// People sign in with phone + password. Supabase stores it as an internal address, so no SMS provider is needed.
+const PHONE_DOMAIN = '@phone.gimbo.co.ke';
+function toPhone(input) {
+  let d = String(input).replace(/[\s()-]/g, '');
+  if (/^0[17]\d{8}$/.test(d)) d = '254' + d.slice(1);
+  else if (/^[17]\d{8}$/.test(d)) d = '254' + d;
+  else d = d.replace(/^\+/, '');
+  if (!/^[1-9]\d{9,14}$/.test(d)) throw new Error('Enter a valid phone number, e.g. 0712 345 678');
+  return d;
+}
+const loginName = email => email?.endsWith(PHONE_DOMAIN) ? '+' + email.slice(0, -PHONE_DOMAIN.length) : email;
+function authView(register) {
+  $('#nav').innerHTML = '';
+  app.innerHTML = `<form class="card narrow" id="auth">
+    <h1>${register ? 'Technician registration' : 'Sign in'}</h1>
+    ${register ? `<label>Full name<input name="full_name" required></label>
+      <label>Region<input name="region" required placeholder="e.g. Nairobi"></label>` : ''}
+    <label>Phone number<input name="login" type="tel" required autocomplete="username" placeholder="0712 345 678"></label>
+    <label>Password<input name="password" type="password" minlength="8" required autocomplete="${register ? 'new-password' : 'current-password'}"></label>
+    <button class="cta wide">${register ? 'Create account' : 'Sign in'}</button>
+    <a href="#" id="swap">${register ? 'I already have an account' : 'New technician? Register'}</a>
+  </form>`;
+  $('#swap').onclick = e => { e.preventDefault(); authView(!register); };
+  $('#auth').onsubmit = guard(async e => {
+    e.preventDefault();
+    const { login, password, ...meta } = Object.fromEntries(new FormData(e.target));
+    // An email address still works for accounts that were created with one.
+    const email = !register && login.includes('@') ? login.trim() : toPhone(login) + PHONE_DOMAIN;
+    if (register) meta.phone = '+' + toPhone(login);
+    const button = e.target.querySelector('button');
+    button.disabled = true;
+    try {
+      if (register) {
+        // Server-side profile trigger and RLS must enforce these defaults.
+        meta.role = 'technician';
+        meta.account_status = 'pending';
+        const data = await q(db.auth.signUp({email, password, options: {data: meta}})
+          .then(r => r.error?.message.includes('already registered') ? {error: {message: 'This phone number already has an account. Sign in instead.'}} : r));
+        // End the registration session. The technician must sign in again after approval.
+        if (data.session) await q(db.auth.signOut());
+        me = null;
+        location.hash = '';
+        authView(false);
+        toast('Registration submitted to Operations for validation. After approval, sign in using your registered phone number and password.');
+        return;
+      }
+      await q(db.auth.signInWithPassword({email, password})
+        .then(r => r.error?.message.includes('Invalid login') ? {error: {message: 'Wrong phone number or password'}} : r));
+      await start();
+    } finally { button.disabled = false; }
+  });
+}
+
+/* ---------------- technician ---------------- */
+function jobTable(jobs, names) {
+  if (!jobs.length) return '<p class="muted">No reports to show.</p>';
+  return `<div class="scroll"><table><tr><th>Reference</th><th>Vehicle</th><th>Type</th><th>Client</th>${names ? '<th>Technician</th><th>Location</th>' : ''}<th>Submitted</th><th>Status</th><th></th></tr>
+    ${jobs.map(j => `<tr><td>${esc(j.job_reference)}</td><td>${esc(vehicle(j)) || '—'}</td><td>${TYPES[j.job_type].label}</td><td>${esc(j.client) || '—'}</td>
+    ${names ? `<td>${esc(names[j.technician_id])}</td><td>${esc(j.location)}</td>` : ''}<td>${eat(j.submission_time)}</td><td>${badge(j.status)}</td>
+    <td><a href="#job/${j.id}">${!names && EDITABLE.includes(j.status) ? 'Continue' : 'View'}</a></td></tr>`).join('')}</table></div>`;
+}
+
+async function techHome() {
+  const jobs = (await api.all('jobs', 'created_at')).filter(j => j.technician_id === me.id);
+  const count = (...s) => jobs.filter(j => s.includes(j.status)).length;
+  const returned = jobs.filter(j => ['REJECTED','ACTION REQUIRED'].includes(j.status));
+  app.innerHTML = `
+    ${returned.map(j => `<div class="notice"><b>${esc(j.job_reference)} ${j.status === 'REJECTED' ? 'was rejected' : 'needs more information'}:</b> ${esc(j.review_comment)} <a href="#job/${j.id}">Fix it</a></div>`).join('')}
+    <a class="btn cta wide" href="#new">+ CREATE NEW JOB REPORT</a>
+    <div class="stats">${stat('Jobs completed', jobs.length - count('DRAFT'))}${stat('Pending submissions', count('DRAFT','REJECTED','ACTION REQUIRED'))}${stat('Awaiting review', count('SUBMITTED','UNDER REVIEW'))}${stat('Approved', count('APPROVED'))}${stat('Rejected', count('REJECTED'))}</div>
+    <div class="card"><h2>My jobs</h2><input id="search" placeholder="Search reference, vehicle, client or status"><div id="list">${jobTable(jobs)}</div></div>
+    <div class="card"><h2>My profile</h2><dl>${[['Name',me.full_name],['Technician ID',me.technician_id],['Phone',me.phone],['Region',me.region],['Account status',me.account_status]].map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+  $('#search').oninput = e => {
+    const term = e.target.value.toLowerCase();
+    $('#list').innerHTML = jobTable(jobs.filter(j => [j.job_reference, vehicle(j), j.client, j.status, TYPES[j.job_type].label].join(' ').toLowerCase().includes(term)));
+  };
+}
+
+function newJob() {
+  app.innerHTML = `<div class="card narrow"><h1>New job report</h1><p>What job are you doing?</p>
+    ${Object.entries(TYPES).map(([k, t]) => `<button class="wide" data-type="${k}">${t.label.toUpperCase()}</button>`).join('')}</div>`;
+  onClick('[data-type]', async el => { const job = await api.createJob(el.dataset.type); location.hash = 'job/' + job.id; });
+}
+
+async function editJob(job) {
+  const def = TYPES[job.job_type];
+  let step = 0, photos = await api.photos(job.id), urls = await api.photoUrls(photos);
+  job.details ||= {}; job.checklist ||= {};
+
+  const save = () => api.saveJob(job.id, Object.fromEntries([...GENERAL.map(g => g[0]).filter(k => !k.startsWith('d.')), 'latitude','longitude','gps_accuracy','gps_captured_at','details','checklist']
+    .map(k => [k, k === 'job_date' ? job[k] || null : job[k]])));
+  const reload = async () => { job = Object.assign(await api.job(job.id), {details: job.details, checklist: job.checklist}); };
+  const go = async n => { await save(); step = n; draw(); scrollTo(0, 0); };
+
+  const has = cat => photos.some(x => x.category === cat);
+  const missing = () => {
+    const out = GENERAL.filter(([k, , req]) => req && !String(val(job, k) || '').trim()).map(g => g[1]);
+    if (!String(job.vehicle_registration || job.details.temp_reg || '').trim()) out.push('Registration or temporary registration number');
+    if (!job.start_time || !job.completion_time) out.push('Job start time (Details) and finish time (Post-check)');
+    for (const [stage, label] of [['pre','Pre-check'], ['post','Post-check']]) {
+      const open = CONDITION.filter((_, n) => !job.checklist[`${stage}_${n}`]).length;
+      if (open) out.push(`${label}: ${open} item(s) not answered`);
+    }
+    def.fields.filter(f => f[2] && !String(job.details[f[0]] || '').trim()).forEach(f => out.push(f[1]));
+    if (job.job_type !== 'removal' && !job.details.unit_ok) out.push('Unit fitted and tested: Yes or No');
+    def.photos.filter(p => p[2] && !has(p[0])).forEach(p => out.push('Photo: ' + p[1]));
+    if (!String(job.details.remarks || '').trim()) out.push('Technician remarks');
+    if (!String(job.details.client_signatory || '').trim()) out.push("Client's name (Post-check)");
+    Object.entries(SIGNATURES).filter(([k]) => !has(k)).forEach(([, l]) => out.push(l));
+    return out;
+  };
+
+  const field = (key, label, value, extra) => Array.isArray(extra)
+    ? `<label>${label}<select data-k="${key}">${options(extra, value)}</select></label>`
+    : `<label>${label}<input data-k="${key}" value="${esc(value)}" type="${extra || 'text'}"></label>`;
+
+  const condition = stage => `<div class="card"><h2>Vehicle condition: ${stage === 'pre' ? 'before work' : 'after work'}</h2>
+    <p class="muted">${ANSWERS.map(a => a.join(' = ')).join(' · ')}</p>
+    ${CONDITION.map((text, n) => { const key = `${stage}_${n}`; return `<div class="item">${text}${stage === 'post' && job.checklist['pre_' + n] ? ` <span class="muted">(before: ${esc(job.checklist['pre_' + n].v)})</span>` : ''}
+      <div class="choices">${ANSWERS.map(([v]) => `<button data-c="${key}" data-v="${v}" class="${job.checklist[key]?.v === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+
+  const signature = cat => { const p = photos.find(x => x.category === cat); return `<h3>${SIGNATURES[cat]} *</h3>${p
+    ? `<img class="sig" src="${esc(urls[p.file_path])}" alt="${SIGNATURES[cat]}"><br><span class="muted">Signed and locked</span>`
+    : `<canvas class="pad" width="600" height="200" data-sig="${cat}"></canvas><div class="row"><button data-sigsave="${cat}">Save signature</button><button class="alt" data-sigclear="${cat}">Clear</button></div>`}`; };
+
+  const panels = [
+    () => `<div class="card"><h2>Vehicle information</h2><p class="muted">${def.label} · Technician: ${esc(me.full_name)} (${esc(me.technician_id)})</p>
+      <div class="grid">${GENERAL.map(([k, l, req, type]) => field(k, l + (req ? ' *' : ''), val(job, k), type)).join('')}</div>
+      <button class="alt" id="gps">Capture GPS location</button>
+      <p class="muted">${job.latitude != null ? `Lat ${job.latitude.toFixed(6)}, Long ${job.longitude.toFixed(6)}, accuracy ±${Math.round(job.gps_accuracy)} m, captured ${eat(job.gps_captured_at)}` : 'No GPS captured. If permission is denied, type the location above.'}</p></div>
+      <div class="card"><div class="row"><button id="start" ${job.start_time ? 'disabled' : ''}>Start job</button></div><p class="muted">Started: ${eat(job.start_time)}</p></div>`,
+    () => `${condition('pre')}<div class="card">${signature('sig_pre')}</div>`,
+    () => `<div class="notice">Check each photo before adding it. Uploaded photos cannot be deleted.</div><p class="muted">* required. You can add several photos per section.</p>${def.photos.map(([cat, label, req]) => `<div class="card"><h2>${label}${req ? ' *' : ''}</h2>
+      <div class="thumbs">${photos.filter(p => p.category === cat).map(p => `<div class="thumb"><a href="${esc(urls[p.file_path])}" target="_blank" rel="noopener"><img src="${esc(urls[p.file_path])}" alt="${label}"></a>${eat(p.uploaded_at)}</div>`).join('')}</div>
+      <div class="row"><label class="btn">Take photo<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-cat="${cat}" hidden></label>
+      <label class="btn alt">Upload<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-cat="${cat}" hidden></label></div><div data-progress="${cat}"></div></div>`).join('')}`,
+    () => `<div class="card"><h2>Equipment and remarks</h2>${def.fields.map(([k, l, req, o]) => field('d.' + k, l + (req ? ' *' : ''), job.details[k], o)).join('')}
+      ${job.job_type !== 'removal' ? field('d.unit_ok', 'Gimbo Track Unit fitted and tested successfully *', job.details.unit_ok, ['YES','NO']) : ''}
+      <label>External body work comments<textarea data-k="d.bodywork">${esc(job.details.bodywork)}</textarea></label>
+      <label>Technician remarks *<textarea data-k="d.remarks">${esc(job.details.remarks)}</textarea></label></div>`,
+    () => `${condition('post')}<div class="card"><p class="muted">${NOTICE}</p>${field('d.client_signatory', "Client's name *", job.details.client_signatory)}
+      <p id="confirms">${esc(clientConfirms(job))}</p>${signature('sig_post')}</div>
+      <div class="card"><button id="finish" ${!job.start_time || job.completion_time ? 'disabled' : ''}>Finish job</button><p class="muted">${job.start_time ? 'Completed: ' + eat(job.completion_time) : 'Tap "Start job" on the Details step first.'}</p></div>`,
+    () => { const gaps = missing(); return `${gaps.length ? `<div class="notice"><b>Still needed before you can submit:</b><ul>${gaps.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
+      ${reportBody(job, photos, urls, me)}
+      <div class="card">${signature('sig_tech')}<label class="check"><input type="checkbox" id="declare">${DECLARATION}</label>
+      <button class="cta wide" id="submit" ${gaps.length ? 'disabled' : ''}>Submit report</button></div>`; }
+  ];
+
+  function draw() {
+    app.innerHTML = `<h1>${esc(job.job_reference)} ${badge(job.status)}</h1>
+      ${job.review_comment ? `<div class="notice"><b>Office feedback:</b> ${esc(job.review_comment)}</div>` : ''}
+      <div class="steps">${STEPS.map((s, i) => `<button data-step="${i}" class="${i === step ? 'on' : i < step ? 'done' : ''}">${s}</button>`).join('')}</div>
+      ${panels[step]()}
+      <div class="row">${step ? `<button class="alt" data-step="${step - 1}">Back</button>` : ''}<button class="alt" id="save">Save draft</button>${step < STEPS.length - 1 ? `<button data-step="${step + 1}">Next</button>` : ''}</div>`;
+
+    app.querySelectorAll('[data-k]').forEach(el => el.oninput = () => {
+      const k = el.dataset.k;
+      if (k.startsWith('d.')) job.details[k.slice(2)] = el.value;
+      else job[k] = k === 'vehicle_registration' ? el.value.toUpperCase() : el.value;
+      if (k === 'd.client_signatory') $('#confirms').textContent = clientConfirms(job);
+    });
+    app.querySelectorAll('[data-c]').forEach(el => el.onclick = () => {
+      job.checklist[el.dataset.c] = {v: el.dataset.v, at: new Date().toISOString()};
+      el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
+    });
+    onClick('[data-step]', el => go(+el.dataset.step));
+    onClick('#save', async () => { await save(); toast('Draft saved'); });
+    onClick('#gps', () => new Promise((done, fail) => navigator.geolocation.getCurrentPosition(guard(async p => {
+      Object.assign(job, {latitude: p.coords.latitude, longitude: p.coords.longitude, gps_accuracy: p.coords.accuracy, gps_captured_at: new Date(p.timestamp).toISOString()});
+      await save(); draw(); done();
+    }), () => fail(new Error('GPS not available. Please type the job location.')), {enableHighAccuracy: true, timeout: 20000})));
+    for (const what of ['start','finish']) {
+      const el = $('#' + what);
+      if (el && !el.disabled) onClick('#' + what, async () => { await save(); await api.rpc('stamp_job', {p_job: job.id, p_what: what}); await reload(); draw(); });
+    }
+    app.querySelectorAll('input[data-cat]').forEach(input => input.onchange = guard(async () => {
+      const files = [...input.files], box = app.querySelector(`[data-progress="${input.dataset.cat}"]`);
+      app.querySelectorAll('input[data-cat]').forEach(i => i.disabled = true);
+      try {
+        for (const [i, file] of files.entries()) {
+          box.innerHTML = `<progress max="${files.length}" value="${i}"></progress><span class="muted">Uploading ${i + 1} of ${files.length}…</span>`;
+          await api.upload(job, input.dataset.cat, await prepareImage(file));
+        }
+        toast('Upload complete');
+      } finally {
+        photos = await api.photos(job.id); urls = await api.photoUrls(photos); draw();
+      }
+    }));
+    app.querySelectorAll('canvas[data-sig]').forEach(c => {
+      const g = c.getContext('2d');
+      const clear = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); delete c.dataset.signed; };
+      const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+      clear();
+      c.onpointerdown = e => { c.setPointerCapture(e.pointerId); g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = '#000'; g.beginPath(); g.moveTo(...at(e)); };
+      c.onpointermove = e => { if (!c.hasPointerCapture(e.pointerId)) return; g.lineTo(...at(e)); g.stroke(); c.dataset.signed = 1; };
+      $(`[data-sigclear="${c.dataset.sig}"]`).onclick = clear;
+    });
+    onClick('[data-sigsave]', async el => {
+      const cat = el.dataset.sigsave, c = $(`canvas[data-sig="${cat}"]`);
+      if (!c.dataset.signed) throw new Error('Please sign in the box first');
+      if (!DEMO && !confirm('Save this signature? It cannot be changed or deleted.')) return;
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      await save();
+      await api.upload(job, cat, {blob, type: 'image/png', name: cat + '.png'});
+      photos = await api.photos(job.id); urls = await api.photoUrls(photos); draw(); toast('Signature saved');
+    });
+    const submit = $('#submit');
+    if (submit && !submit.disabled) onClick('#submit', async () => {
+      if (!$('#declare').checked) throw new Error('Please tick the declaration first');
+      await save();
+      await api.rpc('submit_job', {p_job: job.id, p_declared: true});
+      toast(`${job.job_reference} submitted successfully` + (DEMO ? '. Preview sends no email.' : ''));
+      location.hash = '';
+    });
+  }
+  draw();
+}
+
+/* ---------------- report view ---------------- */
+function reportBody(job, photos, urls, tech) {
+  const def = TYPES[job.job_type];
+  const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v) || '—'}</dd>`).join('')}</dl>`;
+  const v = k => esc(job.checklist?.[k]?.v) || '—';
+  return `<div class="card"><p class="muted">GIMBO TRACKING LIMITED · P.O. Box 26383 - 00100, Ridgeways, Kiambu Rd · +254 716 400 403, +254 795 400 403, +254 716 349 262</p><h2>${def.label}</h2>${dl([['Reference', job.job_reference], ['Technician', `${tech.full_name} (${tech.technician_id})`],
+      ...GENERAL.map(([k, l]) => [l, val(job, k)]), ['Started', eat(job.start_time)], ['Completed', eat(job.completion_time)], ['Submitted', eat(job.submission_time)]])}
+    <h3>Location information</h3>${job.latitude != null ? dl([['Latitude', job.latitude], ['Longitude', job.longitude], ['Accuracy', `±${Math.round(job.gps_accuracy)} m`], ['Captured (device time)', eat(job.gps_captured_at)]]) + `<a href="https://maps.google.com/?q=${Number(job.latitude)},${Number(job.longitude)}" target="_blank" rel="noopener">Open in Maps</a>` : '<p class="muted">No GPS captured. Location entered manually.</p>'}
+    <h3>Equipment and remarks</h3>${dl([...def.fields.map(([k, l]) => [l, job.details?.[k]]), ...(job.job_type !== 'removal' ? [['Unit fitted and tested successfully', job.details?.unit_ok]] : []), ['External body work comments', job.details?.bodywork], ['Technician remarks', job.details?.remarks]])}</div>
+    <div class="card"><h2>Vehicle condition checklist</h2><p class="muted">${ANSWERS.map(a => a.join(' = ')).join(' · ')}. Highlighted rows worked before but not after.</p>
+    <div class="scroll"><table><tr><th>Item</th><th>Pre</th><th>Post</th></tr>${CONDITION.map((text, n) =>
+      `<tr class="${job.checklist?.['pre_' + n]?.v === 'OK' && job.checklist?.['post_' + n] && job.checklist['post_' + n].v !== 'OK' ? 'worse' : ''}"><td>${text}</td><td><b>${v('pre_' + n)}</b></td><td><b>${v('post_' + n)}</b></td></tr>`).join('')}</table></div></div>
+    <div class="card"><h2>Client confirmation</h2><p class="muted">${NOTICE}</p><p>${esc(clientConfirms(job))}</p>
+    <div class="thumbs">${Object.entries(SIGNATURES).map(([cat, label]) => { const p = photos.find(x => x.category === cat); return p ? `<div><img class="sig" src="${esc(urls[p.file_path])}" alt="${label}"><div class="muted">${label}<br>${eat(p.uploaded_at)}</div></div>` : ''; }).join('') || '<p class="muted">Not signed yet.</p>'}</div></div>
+    <div class="card"><h2>Photographic evidence</h2>${def.photos.map(([cat, label]) => {
+      const set = photos.filter(p => p.category === cat);
+      return set.length ? `<h3>${label}</h3><div class="thumbs">${set.map(p => `<div class="thumb"><a href="${esc(urls[p.file_path])}" target="_blank" rel="noopener"><img src="${esc(urls[p.file_path])}" alt="${label}"></a>${eat(p.uploaded_at)}<br>${esc(p.original_filename)}</div>`).join('')}</div>` : '';
+    }).join('') || '<p class="muted">No photos.</p>'}</div>`;
+}
+
+async function showJob(id) {
+  let job = await api.job(id);
+  if (me.role !== 'admin' && job.technician_id !== me.id) {
+    location.hash = '';
+    toast('Access denied. You can only view your own job reports.', true);
+    return techHome();
+  }
+  if (job.technician_id === me.id && EDITABLE.includes(job.status)) return editJob(job);
+  const reviewer = me.role === 'admin' && job.technician_id !== me.id;
+  if (reviewer && job.status === 'SUBMITTED') { await api.rpc('review_job', {p_job: id, p_decision: 'UNDER REVIEW'}); job = await api.job(id); }
+  const [photos, events, tech] = await Promise.all([api.photos(id), api.events(id), job.technician_id === me.id ? me : api.profile(job.technician_id)]);
+  const urls = await api.photoUrls(photos);
+  app.innerHTML = `<h1>${esc(job.job_reference)} ${badge(job.status)}</h1>
+    <div class="row noprint"><a class="btn alt" href="#${me.role === 'admin' ? 'jobs' : ''}">Back</a><button class="alt" onclick="print()">Print / save PDF</button></div><br>
+    ${job.reviewer_name ? `<div class="notice"><b>${job.status}</b> by ${esc(job.reviewer_name)}, ${eat(job.reviewed_at)}${job.review_comment ? ': ' + esc(job.review_comment) : ''}</div>` : ''}
+    ${reportBody(job, photos, urls, tech)}
+    <div class="card"><h2>Activity timeline</h2>${dl(events)}</div>
+    ${reviewer && job.status === 'UNDER REVIEW' ? `<div class="card noprint"><h2>Review decision</h2>
+      <label>Reason, or the missing photos / checklist details (required unless approving)<textarea id="comment"></textarea></label>
+      <div class="row"><button data-decide="APPROVED">Approve</button><button class="alt" data-decide="ACTION REQUIRED">Request more information</button><button class="danger" data-decide="REJECTED">Reject</button></div></div>` : ''}`;
+  onClick('[data-decide]', async el => {
+    await api.rpc('review_job', {p_job: id, p_decision: el.dataset.decide, p_comment: $('#comment').value});
+    toast('Decision recorded'); await showJob(id);
+  });
+  function dl(ev) { return `<dl>${ev.map(e => `<dt>${eat(e.created_at)}</dt><dd>${esc(e.action)} · ${esc(e.user_name)}${e.comment ? ' · ' + esc(e.comment) : ''}</dd>`).join('')}</dl>`; }
+}
+
+/* ---------------- admin ---------------- */
+async function adminData() {
+  const [jobs, users] = await Promise.all([api.all('jobs', 'created_at'), api.all('profiles', 'created_at')]);
+  return {jobs: jobs.filter(j => j.status !== 'DRAFT'), users, names: Object.fromEntries(users.map(u => [u.id, u.full_name]))};
+}
+
+async function adminHome() {
+  const {jobs, names, users} = await adminData();
+  const by = (k, v) => jobs.filter(j => j[k] === v).length;
+  const waiting = jobs.filter(j => ['SUBMITTED','UNDER REVIEW'].includes(j.status));
+  const pending = users.filter(u => u.account_status === 'pending').length;
+  app.innerHTML = `<h1>Operations dashboard</h1>
+    ${pending ? `<div class="notice">${pending} account(s) waiting for activation. <a href="#users">Review</a></div>` : ''}
+    <div class="stats">${Object.entries(TYPES).map(([k, t]) => stat(t.label, by('job_type', k))).join('')}${stat('Pending reviews', waiting.length)}${stat('Approved', by('status','APPROVED'))}${stat('Rejected', by('status','REJECTED'))}</div>
+    <div class="card"><h2>Waiting for review</h2>${jobTable(waiting, names)}</div>`;
+}
+
+function downloadCsv(jobs, users) {
+  const tech = Object.fromEntries(users.map(u => [u.id, u]));
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };  // blocks spreadsheet formula injection
+  const extra = [...GENERAL.filter(g => g[0].startsWith('d.')), ['d.unit_ok','Unit fitted and tested'], ['d.imei','IMEI / serial'], ['d.sim','SIM number'], ['d.bodywork','Body work comments'], ['d.remarks','Remarks']];
+  const rows = [['Reference','Type','Status','Technician','Technician ID','Client','Phone','Registration','Make','Model','Location','Region','Latitude','Longitude','Started (EAT)','Completed (EAT)','Submitted (EAT)','Reviewed (EAT)','Reviewer','Review comment', ...extra.map(e => e[1]), ...CONDITION.flatMap(c => [c + ' (pre)', c + ' (post)'])],
+    ...jobs.map(j => [j.job_reference, TYPES[j.job_type].label, j.status, tech[j.technician_id]?.full_name, tech[j.technician_id]?.technician_id, j.client, j.contact_phone, j.vehicle_registration, j.vehicle_make, j.vehicle_model, j.location, j.region, j.latitude, j.longitude,
+      eat(j.start_time), eat(j.completion_time), eat(j.submission_time), eat(j.reviewed_at), j.reviewer_name, j.review_comment, ...extra.map(e => val(j, e[0])), ...CONDITION.flatMap((_, n) => [j.checklist?.['pre_' + n]?.v, j.checklist?.['post_' + n]?.v])])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv'}));
+  a.download = `gimbo-jobs-${eatDay(new Date())}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function adminJobs() {
+  const {jobs, users, names} = await adminData();
+  let shown = jobs;
+  app.innerHTML = `<h1>All reports</h1><div class="card" id="filters"><div class="grid">
+    <label>From<input type="date" data-f="from"></label><label>To<input type="date" data-f="to"></label>
+    <label>Technician<select data-f="technician_id">${options(users.map(u => [u.id, u.full_name]), '', 'All')}</select></label>
+    <label>Category<select data-f="job_type">${options(Object.entries(TYPES).map(([k, t]) => [k, t.label]), '', 'All')}</select></label>
+    <label>Status<select data-f="status">${options(STATUSES.slice(1), '', 'All')}</select></label>
+    <label>Client<input data-f="client"></label><label>Vehicle registration<input data-f="vehicle_registration"></label><label>Region / location<input data-f="place"></label></div>
+    <button id="csv">Export CSV</button></div><div class="card"><p class="muted" id="count"></p><div id="list"></div></div>`;
+  const apply = () => {
+    const f = Object.fromEntries([...app.querySelectorAll('[data-f]')].map(e => [e.dataset.f, e.value.trim().toLowerCase()]));
+    shown = jobs.filter(j => {
+      const day = eatDay(j.submission_time);
+      return (!f.from || day >= f.from) && (!f.to || day <= f.to)
+        && ['technician_id','job_type','status'].every(k => !f[k] || j[k].toLowerCase() === f[k])
+        && (!f.client || (j.client || '').toLowerCase().includes(f.client))
+        && (!f.vehicle_registration || vehicle(j).toLowerCase().includes(f.vehicle_registration))
+        && (!f.place || `${j.region} ${j.location}`.toLowerCase().includes(f.place));
+    });
+    $('#count').textContent = `${shown.length} report(s)`;
+    $('#list').innerHTML = jobTable(shown, names);
+  };
+  $('#filters').oninput = apply;
+  $('#csv').onclick = () => downloadCsv(shown, users);
+  apply();
+}
+
+async function analytics() {
+  const {jobs, users, names} = await adminData();
+  const bars = rows => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, n]) => `<div class="bar"><span>${esc(l)}</span><div><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`).join('') || '<p class="muted">No data yet.</p>'; };
+  const months = [...new Set(jobs.map(j => eatDay(j.submission_time).slice(0, 7)))].sort().slice(-12);
+  const inMonth = (m, type) => jobs.filter(j => eatDay(j.submission_time).startsWith(m) && (!type || j.job_type === type)).length;
+  const decided = jobs.filter(j => ['APPROVED','REJECTED'].includes(j.status));
+  const pct = s => decided.length ? Math.round(decided.filter(j => j.status === s).length / decided.length * 100) + '%' : '—';
+  const techs = users.map(u => { const mine = jobs.filter(j => j.technician_id === u.id); return {name: u.full_name, total: mine.length, ok: mine.filter(j => j.status === 'APPROVED').length, open: mine.filter(j => j.status !== 'APPROVED').length,
+    days: new Set(mine.map(j => eatDay(j.submission_time))).size}; }).filter(t => t.total).sort((a, b) => b.total - a.total);
+  app.innerHTML = `<h1>Reports and analytics</h1>
+    <div class="stats">${stat('Approval rate', pct('APPROVED'))}${stat('Rejection rate', pct('REJECTED'))}${stat('Outstanding reports', jobs.length - decided.length)}</div>
+    <div class="grid"><div class="card"><h2>Monthly job trend</h2>${bars(months.map(m => [m, inMonth(m)]))}</div>
+    <div class="card"><h2>Job categories</h2>${bars(Object.keys(TYPES).map(t => [TYPES[t].label, jobs.filter(j => j.job_type === t).length]))}</div>
+    <div class="card"><h2>Jobs per technician</h2>${bars(techs.map(t => [t.name, t.total]))}</div></div>
+    <div class="card"><h2>By month</h2><div class="scroll"><table><tr><th>Month</th>${Object.values(TYPES).map(t => `<th>${t.label}</th>`).join('')}</tr>${months.map(m => `<tr><td>${m}</td>${Object.keys(TYPES).map(t => `<td>${inMonth(m, t)}</td>`).join('')}</tr>`).join('')}</table></div></div>
+    <div class="card"><h2>Technician productivity</h2><div class="scroll"><table><tr><th>Technician</th><th>Submitted</th><th>Approved</th><th>Not yet approved</th><th>Jobs per active day</th></tr>${techs.map(t => `<tr><td>${esc(t.name)}</td><td>${t.total}</td><td>${t.ok}</td><td>${t.open}</td><td>${(t.total / t.days).toFixed(1)}</td></tr>`).join('')}</table></div></div>
+    <p class="muted">Use the Reports page to filter by date and category and export CSV.</p>`;
+}
+
+async function usersView() {
+  const users = await api.all('profiles', 'created_at');
+  app.innerHTML = `<h1>Accounts</h1><p class="muted">Technicians register from the sign-in page. Activate them here.</p>
+    ${users.map(u => `<div class="card" data-user="${u.id}"><h2>${esc(u.full_name) || '(no name)'}</h2><p class="muted">Signs in with: ${esc(loginName(u.email))}</p><div class="grid">
+      <label>Technician ID<input name="tech" value="${esc(u.technician_id)}"></label><label>Region<input name="region" value="${esc(u.region)}"></label>
+      <label>Role<select name="role">${['technician','admin'].map(r => `<option ${r === u.role ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+      <label>Status<select name="status">${['pending','active','suspended'].map(r => `<option ${r === u.account_status ? 'selected' : ''}>${r}</option>`).join('')}</select></label></div>
+      <button data-save="${u.id}">Save</button></div>`).join('')}`;
+  onClick('[data-save]', async el => {
+    const card = el.closest('[data-user]'), v = n => card.querySelector(`[name="${n}"]`).value.trim();
+    await api.rpc('manage_user', {p_user: el.dataset.save, p_role: v('role'), p_status: v('status'), p_tech_id: v('tech'), p_region: v('region')});
+    toast('Account updated');
+  });
+}
+
+async function auditView() {
+  const [events, jobs] = await Promise.all([q(db.from('job_events').select('id,job_id,action,comment,user_name,created_at').order('id', {ascending: false}).range(0, 299)), api.all('jobs', 'created_at')]);
+  const ref = Object.fromEntries(jobs.map(j => [j.id, j.job_reference]));
+  app.innerHTML = `<h1>Audit log</h1><div class="card"><p class="muted">Latest 300 entries</p><div class="scroll"><table><tr><th>Time</th><th>User</th><th>Action</th><th>Job</th><th>Note</th></tr>
+    ${events.map(e => `<tr><td>${eat(e.created_at)}</td><td>${esc(e.user_name)}</td><td>${esc(e.action)}</td><td>${esc(ref[e.job_id]) || '—'}</td><td>${esc(e.comment)}</td></tr>`).join('')}</table></div></div>`;
+}
+
+/* ---------------- routing and start-up ---------------- */
+const route = guard(async () => {
+  if (!me || me.account_status !== 'active') return;
+  const [page, id] = location.hash.slice(1).split('/');
+  const admin = me.role === 'admin';
+  const links = admin ? [['','Dashboard'],['jobs','Reports'],['analytics','Analytics'],['users','Accounts'],['audit','Audit log']] : [['','Dashboard'],['new','New job']];
+  $('#nav').innerHTML = links.map(([h, l]) => `<a href="#${h}" class="${h === (page || '') ? 'on' : ''}">${l}</a>`).join('') + '<button id="logout">Log out</button>';
+  $('#logout').onclick = logout;
+  app.innerHTML = '<p class="muted">Loading…</p>';
+  if (page === 'job' && id) return showJob(id);
+  const adminPages = ['jobs','analytics','users','audit'];
+  if (!admin && adminPages.includes(page)) {
+    location.hash = '';
+    toast('Access denied. The Operations area is restricted to authorised Operations accounts.', true);
+    return techHome();
+  }
+  const views = admin ? {jobs: adminJobs, analytics, users: usersView, audit: auditView} : {new: newJob};
+  await (views[page] || (admin ? adminHome : techHome))();
+});
+
+const logout = guard(async () => { await db.auth.signOut(); me = null; location.hash = ''; authView(false); });
+
+async function start() {
+  const { session } = await q(db.auth.getSession());
+  if (!session) return authView(false);
+  me = await api.profile(session.user.id);
+  if (me.account_status !== 'active') {
+    $('#nav').innerHTML = '<button id="logout">Log out</button>';
+    $('#logout').onclick = logout;
+    app.innerHTML = `<div class="card narrow"><h1>Account ${esc(me.account_status)}</h1><p>${me.account_status === 'pending' ? 'Your registration has been sent to the Operations team for validation. Once approved, sign in again using your registered phone number and password.' : 'Your account is not active. Please contact the Operations team.'}</p><button id="return-login" class="alt">Return to sign in</button></div>`;
+    $('#return-login').onclick = logout;
+    return;
+  }
+  await route();
+}
+
+/* ---------------- PREVIEW MODE: a stand-in database used only while the keys at the top are empty ---------------- */
+// Sample data, not real company records. It lives in this browser only and enforces none of the live security rules.
+function previewClient() {
+  const KEY = 'gimbo-preview-v2';
+  const uid = () => 'x' + Math.random().toString(36).slice(2, 10);
+  const now = (daysAgo = 0) => new Date(Date.now() - daysAgo * 864e5).toISOString();
+  const picture = text => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#cbd5e1"/><text x="200" y="155" font-family="sans-serif" font-size="24" text-anchor="middle" fill="#0b2447">${text}</text></svg>`);
+  const person = (id, full_name, technician_id, role, n) => ({id, full_name, technician_id, role, phone: '+25470000000' + n, email: '25470000000' + n + PHONE_DOMAIN, region: 'Nairobi', account_status: 'active', created_at: now(90)});
+  function seed() {
+    const s = {user: null, n: 0, files: {}, profiles: [person('tech', 'Sample Technician', 'GT-0001', 'technician', 1), person('admin', 'Sample Controller', 'GT-0002', 'admin', 2)], jobs: [], photos: [], job_events: []};
+    [['installation','SUBMITTED',0],['repair','ACTION REQUIRED',2],['removal','APPROVED',35]].forEach(([type, status, age], i) => {
+      const job = {...blank(s, type), status, client: `Sample Client ${i + 1}`, contact_phone: '0700 000000', vehicle_registration: `KXX 00${i}A`, vehicle_make: 'Sample', vehicle_model: 'Model', location: 'Nairobi (sample)', region: 'Nairobi',
+        created_at: now(age), start_time: now(age), completion_time: now(age), submission_time: now(age)};
+      job.details = {colour: 'White', odometer: '1000', client_signatory: 'Sample Person', unit_ok: 'YES', remarks: 'Sample remarks for preview only.'};
+      TYPES[type].fields.forEach(f => job.details[f[0]] = f[3] ? f[3][0] : 'SAMPLE');
+      CONDITION.forEach((_, n) => ['pre','post'].forEach(st => job.checklist[`${st}_${n}`] = {v: 'OK', at: now(age)}));
+      if (status === 'ACTION REQUIRED') Object.assign(job, {review_comment: 'Please add a clearer photo of the repaired connections.', reviewer_name: 'Sample Controller', reviewed_at: now(1)});
+      if (status === 'APPROVED') Object.assign(job, {reviewer_name: 'Sample Controller', reviewed_at: now(age - 1)});
+      s.jobs.push(job);
+      [...TYPES[type].photos.filter(p => p[2]).map(p => [p[0], p[1]]), ...Object.entries(SIGNATURES)].forEach(([cat, label]) => {
+        const path = `${job.id}/${uid()}`;
+        s.files[path] = picture('SAMPLE: ' + label.replace(/[&<>]/g, ''));
+        s.photos.push({id: uid(), job_id: job.id, category: cat, file_path: path, original_filename: 'sample', uploaded_at: now(age)});
+      });
+      s.job_events.push({id: s.job_events.length + 1, job_id: job.id, action: status, user_name: status === 'SUBMITTED' ? 'Sample Technician' : 'Sample Controller', created_at: now(age)});
+    });
+    return s;
+  }
+  function blank(s, job_type) {
+    return {id: uid(), job_reference: `PREVIEW-${String(++s.n).padStart(4, '0')}`, technician_id: 'tech', job_type, status: 'DRAFT', client: '', contact_phone: '', vehicle_registration: '', vehicle_make: '', vehicle_model: '', location: '', region: '',
+      job_date: eatDay(new Date()), details: {}, checklist: {}, created_at: now()};
+  }
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  s ||= seed();
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+  const copy = v => JSON.parse(JSON.stringify(v ?? null));
+  const log = (job_id, action, comment) => s.job_events.push({id: s.job_events.length + 1, job_id, action, comment, user_name: s.profiles.find(p => p.id === s.user)?.full_name, created_at: now()});
+  const ok = data => Promise.resolve({data: copy(data), error: null});
+
+  function from(table) {
+    const o = {op: 'select', eq: []};
+    const run = () => {
+      let rows = s[table].filter(r => o.eq.every(([c, v]) => r[c] === v));
+      if (table === 'jobs' && o.op === 'select') rows = rows.filter(r => r.technician_id === s.user || (s.profiles.find(p => p.id === s.user)?.role === 'admin' && r.status !== 'DRAFT'));
+      if (o.op === 'insert') {
+        const row = table === 'jobs' ? {...blank(s, o.body.job_type), ...o.body, technician_id: s.user} : {id: uid(), uploaded_at: now(), ...o.body};
+        s[table].push(row); rows = [row]; if (table === 'jobs') log(row.id, 'CREATED');
+      }
+      if (o.op === 'update') rows.forEach(r => Object.assign(r, copy(o.body)));
+      if (o.order) rows = [...rows].sort((a, b) => (a[o.order[0]] > b[o.order[0]] ? 1 : -1) * (o.order[1] ? 1 : -1));
+      if (o.from !== undefined) rows = rows.slice(o.from, o.to + 1);
+      keep();
+      return ok(o.single ? rows[0] : rows);
+    };
+    const b = {
+      select: () => b, insert: x => (o.op = 'insert', o.body = x, b), update: x => (o.op = 'update', o.body = x, b),
+      eq: (c, v) => (o.eq.push([c, v]), b), order: (c, opt) => (o.order = [c, opt?.ascending !== false], b),
+      range: (f, t) => (o.from = f, o.to = t, b), single: () => (o.single = true, b), then: (a, r) => run().then(a, r)
+    };
+    return b;
+  }
+  function rpc(name, a) {
+    const j = s.jobs.find(x => x.id === a.p_job);
+    if (name === 'stamp_job') { j[a.p_what === 'start' ? 'start_time' : 'completion_time'] = now(); log(j.id, a.p_what === 'start' ? 'JOB STARTED' : 'JOB COMPLETED'); }
+    if (name === 'submit_job') { log(j.id, j.status === 'DRAFT' ? 'SUBMITTED' : 'RESUBMITTED'); Object.assign(j, {status: 'SUBMITTED', submission_time: now(), reviewer_name: null}); }
+    if (name === 'review_job') {
+      if (['REJECTED','ACTION REQUIRED'].includes(a.p_decision) && !a.p_comment?.trim()) return Promise.resolve({error: {message: 'Please give a reason'}});
+      j.status = a.p_decision;
+      if (a.p_decision !== 'UNDER REVIEW') Object.assign(j, {review_comment: a.p_comment || null, reviewed_at: now(), reviewer_name: 'Sample Controller'});
+      log(j.id, a.p_decision, a.p_comment);
+    }
+    if (name === 'manage_user') {
+      if (a.p_user === s.user && (a.p_role !== 'admin' || a.p_status !== 'active')) return Promise.resolve({error: {message: 'You cannot remove your own admin access'}});
+      Object.assign(s.profiles.find(p => p.id === a.p_user), {role: a.p_role, account_status: a.p_status, technician_id: a.p_tech_id, region: a.p_region});
+    }
+    keep(); return ok(null);
+  }
+  return {
+    from, rpc,
+    as(user) { s.user = user; keep(); },
+    reset() { s = seed(); keep(); },
+    // Each phone number is its own account, as in live mode. Passwords are not checked or stored in the preview.
+    auth: {getSession: () => ok({session: s.user ? {user: {id: s.user}} : null}), signOut: () => (s.user = null, keep(), ok(null)),
+      signInWithPassword: ({email}) => {
+        const p = s.profiles.find(x => x.email === email);
+        if (!p) return Promise.resolve({error: {message: 'Invalid login'}});
+        s.user = p.id; keep(); return ok({});
+      },
+      signUp: ({email, options}) => {
+        if (s.profiles.some(x => x.email === email)) return Promise.resolve({error: {message: 'User already registered'}});
+        const p = {...options.data, id: uid(), email, role: 'technician', account_status: 'pending', technician_id: 'GT-' + String(s.profiles.length + 1).padStart(4, '0'), created_at: now()};
+        s.profiles.push(p); s.user = null; keep(); return ok({session: null});
+      }},
+    storage: {from: () => ({
+      upload: (path, blob) => new Promise(done => { const r = new FileReader(); r.onload = () => { s.files[path] = r.result; keep(); done({data: {}}); }; r.readAsDataURL(blob); }),
+      createSignedUrls: paths => ok(paths.map(path => ({path, signedUrl: s.files[path]})))
+    })}
+  };
+}
+
+function previewBar() {
+  const bar = $('#preview');
+  bar.hidden = false;
+  bar.innerHTML = '<b>PREVIEW · sample data only; live security is enforced by Supabase</b><span class="row"><button data-as="tech">Technician view</button><button data-as="admin">Operations view</button><button data-as="">Reset</button></span>';
+  bar.onclick = guard(async e => {
+    const who = e.target.dataset.as;
+    if (who === undefined) return;
+    if (!who) db.reset();
+    db.as(who || 'tech'); history.replaceState(null, '', '#'); await start();
+  });
+}
+
+(function init() {
+  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key } = window.GIMBO_CONFIG;
+  addEventListener('hashchange', route);
+  if (!url || !key) {
+    DEMO = true; db = previewClient(); previewBar();
+    guard(async () => { if (!(await db.auth.getSession()).data.session) db.as('tech'); await start(); })();
+    return;
+  }
+  if (!window.supabase) { app.innerHTML = '<div class="card narrow">Could not load the database library. Check your internet connection and reload.</div>'; return; }
+  db = window.supabase.createClient(url, key);
+  guard(start)();
+})();
+</script>
+</body>
+</html>
